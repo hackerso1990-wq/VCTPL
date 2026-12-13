@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}التكليفات المعملية{% endblock %}
+
+{% block extra_css %}
+<style>
+    .filter-banner {
+        background: var(--navy-800);
+        border: 1px solid var(--navy-border);
+        padding: 12px 18px;
+        border-radius: 8px;
+        margin-bottom: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+    .assignments-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+        gap: 24px;
+    }
+    .assignment-card {
+        background-color: var(--navy-850);
+        border: 1px solid var(--navy-border);
+        border-radius: 12px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        transition: transform 0.2s, border-color 0.2s;
+    }
+    .assignment-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--gold-500);
+    }
+    .card-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+    .course-badge {
+        background: var(--navy-700);
+        color: var(--gold-400);
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        direction: ltr;
+        display: inline-block;
+    }
+    .assignment-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-light);
+        margin-bottom: 10px;
+    }
+    .assignment-desc {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin-bottom: 16px;
+        line-height: 1.5;
+    }
+    .info-list {
+        background: var(--navy-900);
+        padding: 12px 14px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        color: var(--text-muted);
+        margin-bottom: 20px;
+    }
+    .info-list span strong {
+        color: var(--text-light);
+    }
+    .session-badge-container {
+        margin-bottom: 16px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>🎯 التكليفات المعملية المتاحة</h2>
+        <p>التكليفات والسيناريوهات العملية المخصصة لمقرراتك الدراسية</p>
+    </div>
+</div>
+
+{% if filtered_course %}
+<div class="filter-banner">
+    <div>
+        <span>تصفية بحسب المقرر: <strong>{{ filtered_course.code }} - {{ filtered_course.title }}</strong></span>
+    </div>
+    <a href="{% url 'student:assignments' %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.82rem;">إلغاء التصفية ✕</a>
+</div>
+{% endif %}
+
+{% if assignments_data %}
+    <div class="assignments-grid">
+        {% for item in assignments_data %}
+        {% with a=item.assignment s=item.latest_session %}
+        <div class="assignment-card">
+            <div>
+                <div class="card-meta">
+                    <span class="course-badge">{{ a.university_course.course.code }}</span>
+                    <span style="font-size: 0.85rem; color: var(--gold-400); font-weight: 700;">الدرجة: {{ a.max_score }}</span>
+                </div>
+                <h3 class="assignment-title">{{ a.lab_scenario.title }}</h3>
+                <p class="assignment-desc">
+                    {{ a.lab_scenario.description|truncatewords:24 }}
+                </p>
+
+                <div class="info-list">
+                    <span>المعمل: <strong>{{ a.lab_scenario.lab.name }}</strong></span>
+                    <span>المهلة المحددة: <strong>{{ a.lab_scenario.time_limit_seconds|divisibleby:60 }} دقيقة</strong></span>
+                    {% if a.due_at %}
+                    <span>تاريخ التسليم: <strong>{{ a.due_at|date:"Y-m-d H:i" }}</strong></span>
+                    {% else %}
+                    <span>تاريخ التسليم: <strong>متاح بشكل دائم</strong></span>
+                    {% endif %}
+                </div>
+
+                {% if s %}
+                <div class="session-badge-container">
+                    {% if s.status == 'RUNNING' %}
+                        <span class="badge badge-running">● لديك مختبر نشط حالياً</span>
+                    {% elif s.status == 'QUEUED' %}
+                        <span class="badge badge-queued">⏳ طلبك في الطابور ({{ s.queue_position }})</span>
+                    {% elif s.status == 'PROVISIONING' %}
+                        <span class="badge badge-provisioning">⚙️ قيد التجهيز الآن</span>
+                    {% elif s.status == 'STOPPED' %}
+                        <span class="badge badge-stopped">⏹️ أحدث جلسة: منتهية</span>
+                    {% elif s.status == 'FAILED' %}
+                        <span class="badge badge-failed">❌ أحدث جلسة: تعذّر تشغيلها</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div>
+                <a href="{% url 'student:assignment_detail' a.id %}" class="btn btn-gold" style="width: 100%;">
+                    تفاصيل التكليف وبدء المختبر &larr;
+                </a>
+            </div>
+        </div>
+        {% endwith %}
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="vctp-card" style="text-align: center; padding: 40px;">
+        <div style="font-size: 40px; margin-bottom: 12px;">📭</div>
+        <h3 style="color: var(--text-light); margin-bottom: 8px;">لا توجد تكليفات متاحة</h3>
+        <p style="color: var(--text-muted);">لم يتم طرح أي تكليفات معملية نشطة لهذا الاختيار حالياً.</p>
+    </div>
+{% endif %}
+{% endblock %}

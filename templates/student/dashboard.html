@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block title %}لوحة التحكم الرئيسية{% endblock %}
+
+{% block extra_css %}
+<style>
+    .welcome-banner {
+        background: linear-gradient(135deg, var(--navy-850) 0%, #15254f 100%);
+        border: 1px solid var(--navy-border);
+        border-radius: 14px;
+        padding: 24px 28px;
+        margin-bottom: 28px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+    .welcome-text h2 {
+        font-size: 1.5rem;
+        color: var(--gold-400);
+        margin-bottom: 6px;
+    }
+    .welcome-meta {
+        display: flex;
+        gap: 16px;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        flex-wrap: wrap;
+    }
+    .welcome-meta span strong {
+        color: var(--text-light);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 20px;
+        margin-bottom: 32px;
+    }
+    .stat-card {
+        background-color: var(--navy-850);
+        border: 1px solid var(--navy-border);
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+    .stat-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+    }
+    .stat-courses .stat-icon { background: rgba(56, 189, 248, 0.15); color: var(--info); }
+    .stat-assignments .stat-icon { background: rgba(212, 175, 55, 0.15); color: var(--gold-400); }
+    .stat-running .stat-icon { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+    .stat-value {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--text-light);
+        line-height: 1.1;
+    }
+    .stat-label {
+        font-size: 0.88rem;
+        color: var(--text-muted);
+    }
+
+    /* Sections */
+    .section-title {
+        font-size: 1.25rem;
+        color: var(--gold-400);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 20px;
+        margin-bottom: 36px;
+    }
+
+    .assignment-card {
+        background-color: var(--navy-850);
+        border: 1px solid var(--navy-border);
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform 0.2s, border-color 0.2s;
+    }
+    .assignment-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--gold-500);
+    }
+    .card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+    .course-tag {
+        font-size: 0.75rem;
+        font-weight: 700;
+        background: var(--navy-700);
+        color: var(--gold-400);
+        padding: 3px 8px;
+        border-radius: 4px;
+        direction: ltr;
+        display: inline-block;
+    }
+    .assignment-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-light);
+        margin-bottom: 8px;
+    }
+    .assignment-meta {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-bottom: 16px;
+    }
+    .card-actions {
+        margin-top: auto;
+    }
+
+    /* Active Sessions List */
+    .session-item {
+        background: var(--navy-800);
+        border: 1px solid rgba(212, 175, 55, 0.15);
+        border-radius: 10px;
+        padding: 16px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+    }
+    .session-info-block h4 {
+        font-size: 1rem;
+        margin-bottom: 4px;
+    }
+    .session-info-block p {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="welcome-banner">
+    <div class="welcome-text">
+        <h2>مرحباً بك، {{ user.get_full_name|default:user.username }} 👋</h2>
+        <div class="welcome-meta">
+            {% if student_profile %}
+            <span>الرقم الجامعي: <strong>{{ student_profile.student_number }}</strong></span>
+            <span>الجامعة: <strong>{{ student_profile.membership.university.name }}</strong></span>
+            {% if student_profile.department %}<span>القسم: <strong>{{ student_profile.department }}</strong></span>{% endif %}
+            {% endif %}
+        </div>
+    </div>
+    <div>
+        <a href="{% url 'student:assignments' %}" class="btn btn-gold">🎯 استعراض التكليفات وبدء مختبر</a>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+    <div class="stat-card stat-courses">
+        <div class="stat-icon">📚</div>
+        <div>
+            <div class="stat-value">{{ courses_count }}</div>
+            <div class="stat-label">المقررات المسجلة</div>
+        </div>
+    </div>
+    <div class="stat-card stat-assignments">
+        <div class="stat-icon">🎯</div>
+        <div>
+            <div class="stat-value">{{ assignments_count }}</div>
+            <div class="stat-label">التكليفات المتاحة</div>
+        </div>
+    </div>
+    <div class="stat-card stat-running">
+        <div class="stat-icon">⚡</div>
+        <div>
+            <div class="stat-value">{{ running_labs_count }}</div>
+            <div class="stat-label">مختبرات نشطة حالياً</div>
+        </div>
+    </div>
+</div>
+
+<!-- Active / Recent Lab Sessions -->
+<h3 class="section-title">⚡ جلسات المختبر الحديثة</h3>
+{% if recent_sessions %}
+    <div style="margin-bottom: 36px;">
+        {% for session in recent_sessions %}
+        <div class="session-item">
+            <div class="session-info-block">
+                <h4>{{ session.lab_scenario.title }}</h4>
+                <p>
+                    المقرر: {{ session.enrollment.university_course.course.code }} &bull;
+                    الجلسة: <code style="color: var(--gold-400);">{{ session.id|stringformat:".8s" }}...</code> &bull;
+                    تاريخ الطلب: {{ session.created_at|date:"Y-m-d H:i" }}
+                </p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                {% if session.status == 'RUNNING' %}
+                    <span class="badge badge-running">● يعمل حياً</span>
+                    <a href="{% url 'student:lab_terminal' session.id %}" class="btn btn-gold" style="padding: 6px 14px; font-size: 0.85rem;">دخول الطرفية</a>
+                {% elif session.status == 'QUEUED' %}
+                    <span class="badge badge-queued">⏳ في الطابور (الترتيب: {{ session.queue_position }})</span>
+                    <a href="{% url 'student:assignment_detail' session.lab_assignment_id %}" class="btn btn-secondary" style="padding: 6px 14px; font-size: 0.85rem;">متابعة الحالة</a>
+                {% elif session.status == 'PROVISIONING' %}
+                    <span class="badge badge-provisioning">⚙️ جاري التجهيز</span>
+                    <a href="{% url 'student:assignment_detail' session.lab_assignment_id %}" class="btn btn-secondary" style="padding: 6px 14px; font-size: 0.85rem;">متابعة الحالة</a>
+                {% elif session.status == 'FAILED' %}
+                    <span class="badge badge-failed">❌ فشل التشغيل</span>
+                {% else %}
+                    <span class="badge badge-stopped">⏹️ منتهي / تم التنظيف</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="vctp-card" style="text-align: center; padding: 32px; margin-bottom: 36px;">
+        <p style="color: var(--text-muted); font-size: 0.95rem;">لا توجد جلسات مختبر سابقة. اختر تكليفاً من القائمة أدناه لبدء مختبرك الأول.</p>
+    </div>
+{% endif %}
+
+<!-- Available Assignments -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+    <h3 class="section-title" style="margin-bottom: 0;">🎯 التكليفات المعملية المتاحة</h3>
+    <a href="{% url 'student:assignments' %}" style="color: var(--gold-400); text-decoration: none; font-size: 0.9rem; font-weight: 600;">عرض الكل &larr;</a>
+</div>
+
+{% if assignments %}
+    <div class="cards-grid">
+        {% for assign in assignments %}
+        <div class="assignment-card">
+            <div>
+                <div class="card-top">
+                    <span class="course-tag">{{ assign.university_course.course.code }}</span>
+                    <span style="font-size: 0.8rem; color: var(--gold-400); font-weight: 700;">{{ assign.max_score }} درجة</span>
+                </div>
+                <h4 class="assignment-title">{{ assign.lab_scenario.title }}</h4>
+                <div class="assignment-meta">
+                    <span>المعمل الأساسي: {{ assign.lab_scenario.lab.name }}</span>
+                    {% if assign.due_at %}
+                    <span>آخر موعد: {{ assign.due_at|date:"Y-m-d H:i" }}</span>
+                    {% else %}
+                    <span>متاح بدون حد نهائي</span>
+                    {% endif %}
+                    <span>المدة المسموحة: {{ assign.lab_scenario.time_limit_seconds|divisibleby:60 }} دقيقة</span>
+                </div>
+            </div>
+            <div class="card-actions">
+                <a href="{% url 'student:assignment_detail' assign.id %}" class="btn btn-outline-gold" style="width: 100%;">
+                    تفاصيل التكليف وتشغيل المختبر
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="vctp-card" style="text-align: center; padding: 32px;">
+        <p style="color: var(--text-muted);">لا توجد تكليفات معملية منشورة لك حالياً.</p>
+    </div>
+{% endif %}
+{% endblock %}

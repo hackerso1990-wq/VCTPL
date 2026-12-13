@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}المقررات المسجلة{% endblock %}
+
+{% block extra_css %}
+<style>
+    .courses-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+        gap: 24px;
+    }
+    .course-card {
+        background-color: var(--navy-850);
+        border: 1px solid var(--navy-border);
+        border-radius: 12px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        transition: transform 0.2s, border-color 0.2s;
+    }
+    .course-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--gold-500);
+    }
+    .course-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+    .course-code-badge {
+        background: var(--navy-700);
+        color: var(--gold-400);
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        direction: ltr;
+        display: inline-block;
+    }
+    .course-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-light);
+        margin-bottom: 10px;
+    }
+    .course-desc {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin-bottom: 18px;
+        line-height: 1.5;
+    }
+    .course-details {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        background: var(--navy-900);
+        padding: 12px 14px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+    .course-details span strong {
+        color: var(--text-light);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>📚 مقرراتي الأكاديمية</h2>
+        <p>قائمة بالمقررات والشعب الدراسية المسجل بها في المنصة</p>
+    </div>
+</div>
+
+{% if courses %}
+    <div class="courses-grid">
+        {% for c in courses %}
+        <div class="course-card">
+            <div>
+                <div class="course-header">
+                    <span class="course-code-badge">{{ c.code }}</span>
+                    <span style="font-size: 0.8rem; color: var(--gold-400); font-weight: 600;">الشعبة: {{ c.section_code }}</span>
+                </div>
+                <h3 class="course-title">{{ c.title }}</h3>
+                {% if c.description %}
+                <p class="course-desc">{{ c.description }}</p>
+                {% endif %}
+
+                <div class="course-details">
+                    <span>الجامعة: <strong>{{ c.university_name }}</strong></span>
+                    <span>الفصل الدراسي: <strong>{{ c.term }} ({{ c.academic_year }})</strong></span>
+                    <span>التكليفات المعملية المتاحة: <strong>{{ c.assignments_count }} تكليف</strong></span>
+                </div>
+            </div>
+
+            <div>
+                <a href="{% url 'student:assignments' %}?course_id={{ c.course_id }}" class="btn btn-gold" style="width: 100%;">
+                    🎯 استعراض التكليفات المعملية لهذا المقرر
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="vctp-card" style="text-align: center; padding: 40px;">
+        <div style="font-size: 40px; margin-bottom: 12px;">📂</div>
+        <h3 style="color: var(--text-light); margin-bottom: 8px;">لا توجد مقررات مسجلة</h3>
+        <p style="color: var(--text-muted);">لم يتم تسجيلك في أي مقرر أكاديمي بعد. يرجى مراجعة إدارة الكلية أو المشرف الأكاديمي.</p>
+    </div>
+{% endif %}
+{% endblock %}

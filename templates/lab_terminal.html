@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طرفية المختبر - {{ scenario_title }} - VCTP</title>
+    <!-- Fonts & Xterm.js -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.min.js"></script>
+    <style>
+        :root {
+            --navy-950: #060a14;
+            --navy-900: #0a1124;
+            --navy-850: #0f1934;
+            --navy-800: #142244;
+            --navy-700: #1e315e;
+            --navy-border: rgba(212, 175, 55, 0.25);
+            --gold-500: #d4af37;
+            --gold-400: #e2c056;
+            --gold-300: #f0d584;
+            --gold-600: #b59228;
+            --gold-glow: rgba(212, 175, 55, 0.25);
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--navy-950);
+            color: var(--text-light);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Top Header */
+        header.terminal-header {
+            background: linear-gradient(180deg, var(--navy-950) 0%, var(--navy-900) 100%);
+            border-bottom: 2px solid var(--gold-500);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            z-index: 10;
+        }
+
+        .header-meta {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn-back {
+            background: var(--navy-800);
+            color: var(--gold-400);
+            border: 1px solid var(--navy-border);
+            padding: 6px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+
+        .btn-back:hover {
+            background: var(--navy-700);
+            color: var(--gold-300);
+        }
+
+        .title-block h1 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--gold-400);
+            line-height: 1.2;
+        }
+
+        .title-block span {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Connection Status */
+        .conn-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border: 1px solid transparent;
+        }
+
+        .conn-connected {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            border-color: var(--success);
+        }
+
+        .conn-connecting {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+            border-color: var(--warning);
+        }
+
+        .conn-disconnected {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .btn-reconnect {
+            background: var(--navy-800);
+            color: var(--gold-400);
+            border: 1px solid var(--gold-500);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-reconnect:hover {
+            background: var(--navy-700);
+        }
+
+        .btn-stop {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-stop:hover {
+            background: #dc2626;
+        }
+
+        /* Workspace Main */
+        main.terminal-workspace {
+            flex: 1;
+            display: flex;
+            padding: 12px;
+            gap: 12px;
+            overflow: hidden;
+            background-color: var(--navy-950);
+        }
+
+        /* Sidebar */
+        .nodes-sidebar {
+            width: 280px;
+            background-color: var(--navy-900);
+            border: 1px solid var(--navy-border);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+        }
+
+        .nodes-sidebar h3 {
+            font-size: 0.95rem;
+            color: var(--gold-400);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nodes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .node-btn {
+            background: var(--navy-850);
+            color: var(--text-light);
+            border: 1px solid #334155;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: right;
+            transition: all 0.2s;
+            font-size: 0.88rem;
+        }
+
+        .node-btn:hover {
+            border-color: var(--gold-400);
+            background: var(--navy-800);
+        }
+
+        .node-btn.active {
+            border: 2px solid var(--gold-500);
+            background: #14254f;
+            box-shadow: 0 0 12px var(--gold-glow);
+        }
+
+        .node-name {
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .node-badge-info {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            display: block;
+        }
+
+        /* Terminal Panel */
+        .terminal-container {
+            flex: 1;
+            background-color: #030712;
+            border: 1px solid var(--navy-border);
+            border-radius: 10px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.7);
+        }
+
+        #terminal-box {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            direction: ltr; /* Ensure terminal runs LTR for standard command line */
+        }
+
+        /* Error Notification Banner inside Terminal */
+        .terminal-banner {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            margin-bottom: 6px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <header class="terminal-header">
+        <div class="header-meta">
+            <a href="{% url 'student:labs' %}" class="btn-back">← قائمة المختبرات</a>
+            <div class="title-block">
+                <h1>🛡️ {{ scenario_title }}</h1>
+                <span>الجلسة: <code style="color: var(--gold-400);">{{ session_id|slice:":8" }}...</code> &bull; الحالة: <strong>{{ session_status }}</strong></span>
+            </div>
+        </div>
+
+        <div class="header-controls">
+            <span id="conn-status" class="conn-pill conn-connecting">
+                <span style="font-size: 10px;">●</span> جاري الاتصال...
+            </span>
+            <button onclick="reconnectTerminal()" class="btn-reconnect" id="btn-reconnect" title="إعادة الاتصال بالطرفية">
+                🔄 إعادة الاتصال
+            </button>
+            <button onclick="stopSession()" class="btn-stop">
+                ⏹️ إنهاء المعمل
+            </button>
+        </div>
+    </header>
+
+    <main class="terminal-workspace">
+        <div class="nodes-sidebar">
+            <h3>🖥️ عُقد المعمل (Nodes)</h3>
+            <p style="font-size: 0.78rem; color: var(--text-muted);">
+                انقر على العقدة للتبديل وفتح طرفية تفاعلية داخل حاويتها:
+            </p>
+
+            <div class="nodes-list">
+                {% for node in nodes %}
+                <button class="node-btn {% if forloop.first %}active{% endif %}" onclick="switchNode('{{ node.id }}', this)">
+                    <div class="node-name">🖥️ {{ node.component.component_name }}</div>
+                    {% if node.component.is_accessible_via_web %}
+                    <span class="node-badge-info" style="color: var(--gold-400);">
+                        🌐 منفذ ويب داخلي: {{ node.component.internal_port }}
+                    </span>
+                    {% endif %}
+                    <span class="node-badge-info">الصورة: {{ node.component.docker_image|truncatechars:26 }}</span>
+                </button>
+                {% empty %}
+                <p style="color: var(--danger); font-size: 0.85rem;">لا توجد عقد مشغلة في هذه الجلسة.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="terminal-container">
+            <div id="terminal-box"></div>
+        </div>
+    </main>
+
+    <script>
+        const sessionId = "{{ session_id }}";
+        let activeNodeId = "{% if nodes %}{{ nodes.0.id }}{% endif %}";
+        let socket = null;
+        let term = null;
+        let fitAddon = null;
+        let isReconnecting = false;
+
+        function updateConnStatus(status, text) {
+            const pill = document.getElementById('conn-status');
+            if (!pill) return;
+            pill.className = `conn-pill conn-${status}`;
+            pill.innerHTML = `<span style="font-size: 10px;">●</span> ${text}`;
+        }
+
+        function initTerminal() {
+            if (!activeNodeId) {
+                updateConnStatus('disconnected', 'لا توجد عقد');
+                return;
+            }
+
+            if (term) {
+                try { term.dispose(); } catch(e) {}
+            }
+
+            term = new Terminal({
+                cursorBlink: true,
+                cursorStyle: 'block',
+                fontSize: 14,
+                fontFamily: 'JetBrains Mono, Courier New, monospace',
+                theme: {
+                    background: '#030712',
+                    foreground: '#f8fafc',
+                    cursor: '#d4af37',
+                    selectionBackground: '#1e3a8a',
+                    black: '#000000',
+                    red: '#ef4444',
+                    green: '#10b981',
+                    yellow: '#f59e0b',
+                    blue: '#3b82f6',
+                    magenta: '#a855f7',
+                    cyan: '#06b6d4',
+                    white: '#ffffff'
+                }
+            });
+
+            fitAddon = new FitAddon.FitAddon();
+            term.loadAddon(fitAddon);
+
+            const container = document.getElementById('terminal-box');
+            container.innerHTML = '';
+            term.open(container);
+            setTimeout(() => { if (fitAddon) fitAddon.fit(); }, 50);
+
+            connectWebSocket(activeNodeId);
+        }
+
+        function connectWebSocket(nodeId) {
+            if (socket) {
+                try { socket.close(); } catch(e) {}
+            }
+
+            updateConnStatus('connecting', 'جاري الاتصال...');
+
+            const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+            const wsUrl = `${proto}${location.host}/ws/labs/${sessionId}/nodes/${nodeId}/terminal/`;
+
+            term.writeln('\x1b[33m⏳ جاري الاتصال بالطرفية التفاعلية داخل الحاوية...\x1b[0m\r\n');
+
+            try {
+                socket = new WebSocket(wsUrl);
+            } catch(e) {
+                updateConnStatus('disconnected', 'فشل فتح المقبس');
+                term.writeln(`\r\n\x1b[31m❌ تعذر إنشاء اتصال WebSocket: ${e}\x1b[0m\r\n`);
+                return;
+            }
+
+            socket.onopen = () => {
+                updateConnStatus('connected', 'متصل بالطرفية');
+                term.writeln('\x1b[32m✓ تم الاتصال بنجاح. الطرفية جاهزة للاستخدام.\x1b[0m\r\n');
+                // Send initial resize
+                if (term.cols && term.rows) {
+                    socket.send(JSON.stringify({
+                        type: 'resize',
+                        cols: term.cols,
+                        rows: term.rows
+                    }));
+                }
+            };
+
+            socket.onmessage = (event) => {
+                try {
+                    const msg = JSON.parse(event.data);
+                    if (msg.type === 'output' && msg.data) {
+                        term.write(msg.data);
+                    } else if (msg.type === 'ready') {
+                        term.writeln(`\x1b[36m${msg.message}\x1b[0m\r\n`);
+                    } else if (msg.type === 'error') {
+                        term.writeln(`\r\n\x1b[31m⚠️ ${msg.message}\x1b[0m\r\n`);
+                    }
+                } catch(e) {
+                    term.write(event.data);
+                }
+            };
+
+            socket.onclose = (event) => {
+                updateConnStatus('disconnected', `انقطع الاتصال (${event.code})`);
+                term.writeln(`\r\n\x1b[31m⚠️ انقطع الاتصال بالطرفية (رمز الإغلاق: ${event.code})\x1b[0m`);
+            };
+
+            socket.onerror = (err) => {
+                updateConnStatus('disconnected', 'خطأ في الاتصال');
+                term.writeln('\r\n\x1b[31m❌ حدث خطأ في مقبس الاتصال مع الطرفية.\x1b[0m');
+            };
+
+            term.onData(data => {
+                if (socket && socket.readyState === WebSocket.OPEN) {
+                    socket.send(JSON.stringify({ type: 'input', data: data }));
+                }
+            });
+        }
+
+        function reconnectTerminal() {
+            initTerminal();
+        }
+
+        function switchNode(nodeId, btn) {
+            document.querySelectorAll('.node-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeNodeId = nodeId;
+            initTerminal();
+        }
+
+        async function stopSession() {
+            if (!confirm('هل أنت متأكد من إنهاء جلسة المختبر وتنظيف الموارد؟')) return;
+
+            try {
+                const res = await fetch(`/api/lab-orchestrator/sessions/${sessionId}/stop/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    alert('تم إنهاء الجلسة وتنظيف كافة الموارد.');
+                    window.location.href = "{% url 'student:labs' %}";
+                } else {
+                    alert('خطأ: ' + (data.error || 'تعذر الإنهاء'));
+                }
+            } catch(e) {
+                alert('فشل الاتصال بالخادم: ' + e);
+            }
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        window.onload = initTerminal;
+        window.onresize = () => {
+            if (fitAddon) {
+                fitAddon.fit();
+                if (socket && socket.readyState === WebSocket.OPEN && term) {
+                    socket.send(JSON.stringify({
+                        type: 'resize',
+                        cols: term.cols,
+                        rows: term.rows
+                    }));
+                }
+            }
+        };
+    </script>
+</body>
+</html>

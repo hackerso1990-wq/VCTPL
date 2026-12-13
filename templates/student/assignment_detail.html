@@ -1,0 +1,442 @@
+{% extends "base.html" %}
+
+{% block title %}{{ assignment.lab_scenario.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detail-layout {
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 28px;
+        align-items: start;
+    }
+    .scenario-info-box {
+        margin-bottom: 24px;
+    }
+    .section-box {
+        background-color: var(--navy-850);
+        border: 1px solid var(--navy-border);
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 24px;
+    }
+    .section-box h3 {
+        color: var(--gold-400);
+        font-size: 1.15rem;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .instructions-text {
+        white-space: pre-line;
+        line-height: 1.8;
+        color: var(--text-light);
+        background: var(--navy-900);
+        padding: 18px;
+        border-radius: 8px;
+        border: 1px solid #1e293b;
+    }
+    .nodes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 14px;
+    }
+    .node-card {
+        background: var(--navy-900);
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 14px;
+    }
+    .node-card h4 {
+        color: var(--gold-300);
+        font-size: 0.95rem;
+        margin-bottom: 6px;
+    }
+    .node-meta {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    /* Lab Action Sidebar */
+    .lab-action-card {
+        background-color: var(--navy-850);
+        border: 2px solid var(--navy-border);
+        border-radius: 14px;
+        padding: 24px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+        position: sticky;
+        top: 90px;
+    }
+    .lab-action-card h3 {
+        font-size: 1.2rem;
+        color: var(--gold-400);
+        margin-bottom: 16px;
+        text-align: center;
+    }
+    .session-status-banner {
+        border-radius: 10px;
+        padding: 16px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+    .status-running {
+        background: var(--success-bg);
+        border: 1px solid var(--success);
+        color: var(--text-light);
+    }
+    .status-queued {
+        background: var(--warning-bg);
+        border: 1px solid var(--warning);
+        color: var(--text-light);
+    }
+    .status-provisioning {
+        background: var(--info-bg);
+        border: 1px solid var(--info);
+        color: var(--text-light);
+    }
+    .status-stopped {
+        background: var(--gray-bg);
+        border: 1px solid #475569;
+        color: var(--text-muted);
+    }
+    .status-failed {
+        background: var(--danger-bg);
+        border: 1px solid var(--danger);
+        color: #fca5a5;
+    }
+
+    .pulse-indicator {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: currentColor;
+        margin-left: 6px;
+        animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+        0% { transform: scale(0.95); opacity: 0.7; }
+        50% { transform: scale(1.3); opacity: 1; }
+        100% { transform: scale(0.95); opacity: 0.7; }
+    }
+
+    @media (max-width: 900px) {
+        .detail-layout {
+            grid-template-columns: 1fr;
+        }
+        .lab-action-card {
+            position: static;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 16px;">
+    <a href="{% url 'student:assignments' %}" style="color: var(--gold-400); text-decoration: none; font-size: 0.9rem;">
+        &rarr; العودة لقائمة التكليفات
+    </a>
+</div>
+
+<div class="page-header">
+    <div>
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 8px;">
+            <span class="badge" style="background: var(--navy-700); color: var(--gold-400);">{{ assignment.university_course.course.code }}</span>
+            <span style="font-size: 0.9rem; color: var(--text-muted);">{{ assignment.university_course.course.title }} (الشعبة: {{ assignment.university_course.section_code }})</span>
+        </div>
+        <h2>🎯 {{ assignment.lab_scenario.title }}</h2>
+        <p>المختبر الأساسي: {{ assignment.lab_scenario.lab.name }} &bull; الصعوبة: {{ assignment.lab_scenario.lab.difficulty }}</p>
+    </div>
+</div>
+
+<div class="detail-layout">
+    <!-- Left Column: Details & Instructions -->
+    <div>
+        <div class="section-box">
+            <h3>📖 وصف وتفاصيل السيناريو</h3>
+            <p style="color: var(--text-light); line-height: 1.7; font-size: 0.95rem;">
+                {{ assignment.lab_scenario.description }}
+            </p>
+        </div>
+
+        {% if assignment.instructions %}
+        <div class="section-box">
+            <h3>📋 تعليمات وإرشادات المدرس</h3>
+            <div class="instructions-text">{{ assignment.instructions }}</div>
+        </div>
+        {% endif %}
+
+        <div class="section-box">
+            <h3>🖥️ بيئة وعقد المختبر (Topology)</h3>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 14px;">
+                يتكون هذا المختبر من العقد والخدمات المعزولة التالية:
+            </p>
+            <div class="nodes-grid">
+                {% for comp in components %}
+                <div class="node-card">
+                    <h4>🖥️ {{ comp.component_name }}</h4>
+                    <div class="node-meta">
+                        <span>الصورة: <code>{{ comp.docker_image }}</code></span>
+                        <span>حصة المعالج: {{ comp.cpu_limit }} CPU</span>
+                        <span>سقف الذاكرة: {{ comp.memory_limit }}</span>
+                        {% if comp.is_accessible_via_web %}
+                        <span style="color: var(--gold-400);">🌐 منفذ ويب داخلي: {{ comp.internal_port }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <p style="color: var(--text-muted);">لا توجد مكونات محددة.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Lab Control Card -->
+    <div>
+        <div class="lab-action-card">
+            <h3>⚡ التحكم بالمختبر الافتراضي</h3>
+
+            <div id="session-status-container">
+                {% if latest_session %}
+                    {% if latest_session.status == 'RUNNING' %}
+                        <div class="session-status-banner status-running">
+                            <h4 style="font-size: 1.05rem; margin-bottom: 6px;">
+                                <span class="pulse-indicator"></span> المختبر يعمل حياً الآن
+                            </h4>
+                            <p style="font-size: 0.85rem; opacity: 0.9;">
+                                جميع الحاويات جاهزة والشبكة المعزولة نشطة.
+                            </p>
+                            <div style="margin-top: 10px; font-size: 0.8rem; color: var(--gold-300);">
+                                تنتهي الجلسة في: <strong id="countdown-timer">{{ latest_session.expires_at|date:"H:i:s" }}</strong>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            <a href="{% url 'student:lab_terminal' latest_session.id %}" class="btn btn-gold" style="width: 100%;">
+                                🖥️ فتح طرفية المختبر (Terminal)
+                            </a>
+                            <button onclick="stopSession('{{ latest_session.id }}')" class="btn btn-danger" style="width: 100%;">
+                                ⏹️ إنهاء المختبر وتنظيف الموارد
+                            </button>
+                        </div>
+
+                    {% elif latest_session.status == 'QUEUED' %}
+                        <div class="session-status-banner status-queued">
+                            <h4 style="font-size: 1.05rem; margin-bottom: 6px;">
+                                <span class="pulse-indicator"></span> في طابور الانتظار
+                            </h4>
+                            <p style="font-size: 0.85rem;">
+                                ترتيبك في الطابور: <strong style="font-size: 1.2rem; color: var(--gold-400);">{{ latest_session.queue_position }}</strong>
+                            </p>
+                            <p style="font-size: 0.8rem; margin-top: 6px; color: var(--text-muted);">
+                                يتم فحص الموارد دورياً وسيبدأ تشغيل المختبر تلقائياً.
+                            </p>
+                        </div>
+                        <p style="font-size: 0.8rem; text-align: center; color: var(--info);">⏳ جاري التحديث التلقائي...</p>
+
+                    {% elif latest_session.status == 'PROVISIONING' %}
+                        <div class="session-status-banner status-provisioning">
+                            <h4 style="font-size: 1.05rem; margin-bottom: 6px;">
+                                <span class="pulse-indicator"></span> جاري تجهيز البيئة
+                            </h4>
+                            <p style="font-size: 0.85rem;">
+                                يتم الآن سحب الحاويات وبناء الشبكات الافتراضية المعزولة...
+                            </p>
+                        </div>
+                        <p style="font-size: 0.8rem; text-align: center; color: var(--info);">⏳ يرجى الانتظار ثوانٍ معدودة...</p>
+
+                    {% elif latest_session.status == 'STOPPED' %}
+                        <div class="session-status-banner status-stopped">
+                            <h4 style="font-size: 0.95rem; margin-bottom: 4px;">⏹️ الجلسة السابقة منتهية</h4>
+                            <p style="font-size: 0.8rem;">تم تنظيف وحذف كافة موارد وحاويات الجلسة السابقة بأمان.</p>
+                        </div>
+                        <button onclick="requestNewSession()" id="btn-start" class="btn btn-gold" style="width: 100%;">
+                            🚀 بدء جلسة تدريب جديدة
+                        </button>
+
+                    {% elif latest_session.status == 'FAILED' %}
+                        <div class="session-status-banner status-failed">
+                            <h4 style="font-size: 0.95rem; margin-bottom: 4px;">❌ تعذّر تشغيل الجلسة السابقة</h4>
+                            <p style="font-size: 0.8rem;">حدث خطأ أثناء بناء البيئة. يمكنك بدء محاولة جديدة.</p>
+                        </div>
+                        <button onclick="requestNewSession()" id="btn-start" class="btn btn-gold" style="width: 100%;">
+                            🔄 إعادة المحاولة وبدء مختبر
+                        </button>
+                    {% endif %}
+
+                {% else %}
+                    <!-- No Session Exists -->
+                    <div class="session-status-banner status-stopped">
+                        <h4 style="font-size: 0.95rem; margin-bottom: 4px;">لا توجد جلسة نشطة</h4>
+                        <p style="font-size: 0.8rem;">اضغط الزر أدناه لحجز بيئة المختبر الخاصة بك.</p>
+                    </div>
+                    <button onclick="requestNewSession()" id="btn-start" class="btn btn-gold" style="width: 100%;">
+                        🚀 طلب تشغيل المختبر الآن
+                    </button>
+                {% endif %}
+            </div>
+
+            <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #334155; font-size: 0.82rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between;">
+                    <span>المدة القصوى للجلسة:</span>
+                    <strong style="color: var(--text-light);">{{ assignment.lab_scenario.time_limit_seconds|divisibleby:60 }} دقيقة</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span>الدرجة المستحقة:</span>
+                    <strong style="color: var(--gold-400);">{{ assignment.max_score }} درجة</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span>عزل الحاويات:</span>
+                    <strong style="color: var(--success);">شبكة معزولة (VLAN/Docker)</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const assignmentId = "{{ assignment.id }}";
+    let activeSessionId = "{% if latest_session %}{{ latest_session.id }}{% endif %}";
+    let currentStatus = "{% if latest_session %}{{ latest_session.status }}{% endif %}";
+    let pollInterval = null;
+
+    // طلب جلسة جديدة عبر API الحالية
+    async function requestNewSession() {
+        const btn = document.getElementById('btn-start');
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '⏳ جاري إرسال الطلب...';
+        }
+
+        try {
+            const res = await fetch('/api/lab-orchestrator/sessions/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ assignment_id: assignmentId })
+            });
+
+            const data = await res.json();
+            if (data.ok && data.session) {
+                activeSessionId = data.session.id;
+                currentStatus = data.session.status;
+                renderStatusCard(data.session);
+                startPolling();
+            } else {
+                alert('تعذر طلب الجلسة: ' + (data.error || 'حدث خطأ غير معروف'));
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '🚀 طلب تشغيل المختبر الآن';
+                }
+            }
+        } catch(e) {
+            alert('فشل الاتصال بالخادم: ' + e);
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '🚀 طلب تشغيل المختبر الآن';
+            }
+        }
+    }
+
+    // إيقاف الجلسة وتنظيف الموارد
+    async function stopSession(sessionId) {
+        if (!confirm('هل أنت متأكد من رغبتك في إيقاف الجلسة وتنظيف كافة الحاويات؟')) return;
+
+        try {
+            const res = await fetch(`/api/lab-orchestrator/sessions/${sessionId}/stop/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            });
+
+            const data = await res.json();
+            if (data.ok) {
+                alert('تم إيقاف الجلسة بنجاح وتنظيف الموارد.');
+                location.reload();
+            } else {
+                alert('خطأ: ' + (data.error || 'تعذر إيقاف الجلسة'));
+            }
+        } catch(e) {
+            alert('فشل الاتصال بالخادم: ' + e);
+        }
+    }
+
+    // متابعة حالة الجلسة دورياً عند انتظار الطابور أو التجهيز
+    function startPolling() {
+        if (pollInterval) clearInterval(pollInterval);
+        if (!activeSessionId) return;
+
+        pollInterval = setInterval(async () => {
+            try {
+                const res = await fetch(`/api/lab-orchestrator/sessions/${activeSessionId}/`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                const data = await res.json();
+                if (data.ok && data.session) {
+                    const status = data.session.status;
+                    if (status !== currentStatus) {
+                        currentStatus = status;
+                        if (status === 'RUNNING' || status === 'FAILED' || status === 'STOPPED') {
+                            clearInterval(pollInterval);
+                            location.reload(); // تحديث الصفحة كاملة لتحميل الطرفية
+                        } else {
+                            renderStatusCard(data.session);
+                        }
+                    }
+                }
+            } catch(e) {
+                console.error('فشل جلب تحديث الحالة:', e);
+            }
+        }, 3000);
+    }
+
+    function renderStatusCard(session) {
+        const container = document.getElementById('session-status-container');
+        if (!container) return;
+
+        if (session.status === 'QUEUED') {
+            container.innerHTML = `
+                <div class="session-status-banner status-queued">
+                    <h4 style="font-size: 1.05rem; margin-bottom: 6px;">
+                        <span class="pulse-indicator"></span> في طابور الانتظار
+                    </h4>
+                    <p style="font-size: 0.85rem;">
+                        ترتيبك في الطابور: <strong style="font-size: 1.2rem; color: var(--gold-400);">${session.queue_position}</strong>
+                    </p>
+                    <p style="font-size: 0.8rem; margin-top: 6px; color: var(--text-muted);">
+                        يتم فحص الموارد دورياً وسيبدأ تشغيل المختبر تلقائياً.
+                    </p>
+                </div>
+                <p style="font-size: 0.8rem; text-align: center; color: var(--info);">⏳ جاري التحديث التلقائي...</p>
+            `;
+        } else if (session.status === 'PROVISIONING') {
+            container.innerHTML = `
+                <div class="session-status-banner status-provisioning">
+                    <h4 style="font-size: 1.05rem; margin-bottom: 6px;">
+                        <span class="pulse-indicator"></span> جاري تجهيز البيئة
+                    </h4>
+                    <p style="font-size: 0.85rem;">
+                        يتم الآن سحب الحاويات وبناء الشبكات الافتراضية المعزولة...
+                    </p>
+                </div>
+                <p style="font-size: 0.8rem; text-align: center; color: var(--info);">⏳ يرجى الانتظار ثوانٍ معدودة...</p>
+            `;
+        }
+    }
+
+    // بدء المتابعة التلقائية إذا كانت الجلسة الحالية في الطابور أو التجهيز
+    if (currentStatus === 'QUEUED' || currentStatus === 'PROVISIONING') {
+        startPolling();
+    }
+</script>
+{% endblock %}

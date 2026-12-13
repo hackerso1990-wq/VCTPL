@@ -1,0 +1,13 @@
+{
+  "lab_code": "LAB-01",
+  "lab_title": "Web Application Exploration & HTTP Analysis",
+  "service": "VCTP Security Gateway",
+  "protocol": "HTTP/1.1",
+  "status": "OPERATIONAL",
+  "content_type": "application/json",
+  "active_nodes": [
+    "web-target",
+    "attacker-box"
+  ],
+  "flag_evidence": "HTTP_ANALYSIS_SUCCESS"
+}

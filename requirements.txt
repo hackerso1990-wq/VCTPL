@@ -1,0 +1,18 @@
+# Core Framework & ASGI Server (WebSockets)
+Django>=5.2,<6.0
+channels>=4.3,<5.0
+daphne>=4.2,<5.0
+
+# Database (PostgreSQL)
+psycopg[binary]>=3.3,<4.0
+
+# Docker Container Orchestration
+docker>=7.1,<8.0
+
+# Data Import/Export (Excel & Fast JSON)
+openpyxl>=3.1,<4.0
+ujson>=5.10,<7.0
+
+# Environment & HTTP Utilities
+python-dotenv>=1.0,<2.0
+requests>=2.32,<3.0

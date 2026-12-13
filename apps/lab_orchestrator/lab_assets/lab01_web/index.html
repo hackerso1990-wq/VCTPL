@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VCTP LAB-01 — البوابة التدريبية لاستكشاف تطبيقات الويب</title>
+    <style>
+        :root {
+            --bg-primary: #070B14;
+            --bg-surface: #0E1526;
+            --bg-card: #151F36;
+            --border-color: #1F2D4A;
+            --gold: #DDB35E;
+            --gold-light: #F7D58B;
+            --emerald: #10B981;
+            --sky: #38BDF8;
+            --text-main: #F3F4F6;
+            --text-muted: #9CA3AF;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Cairo", sans-serif; }
+        body { background-color: var(--bg-primary); color: var(--text-main); line-height: 1.6; padding: 2rem 1rem; }
+        .container { max-width: 800px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); }
+        .badge { display: inline-block; background: rgba(221, 179, 94, 0.15); color: var(--gold); border: 1px solid rgba(221, 179, 94, 0.3); padding: 0.3rem 0.8rem; border-radius: 999px; font-size: 0.75rem; font-weight: bold; margin-bottom: 0.75rem; font-family: monospace; }
+        h1 { font-size: 1.8rem; color: #FFF; margin-bottom: 0.5rem; }
+        .subtitle { color: var(--text-muted); font-size: 0.95rem; }
+        .card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .card h2 { font-size: 1.15rem; color: var(--gold-light); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+        p { margin-bottom: 0.8rem; font-size: 0.9rem; color: #D1D5DB; }
+        .code-block { background: #050810; border: 1px solid var(--border-color); border-radius: 0.5rem; padding: 0.8rem; font-family: monospace; font-size: 0.85rem; color: var(--emerald); direction: ltr; text-align: left; margin: 0.5rem 0; overflow-x: auto; }
+        .nav-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+        .nav-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 0.75rem; padding: 1.2rem; text-decoration: none; color: inherit; transition: all 0.2s; display: block; }
+        .nav-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+        .nav-card h3 { font-size: 0.95rem; color: #FFF; margin-bottom: 0.3rem; }
+        .nav-card p { font-size: 0.8rem; color: var(--text-muted); margin: 0; }
+        .footer { text-align: center; font-size: 0.8rem; color: var(--text-muted); margin-top: 3rem; border-top: 1px solid var(--border-color); padding-top: 1rem; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="badge">VCTP — LAB-01 ENVIRONMENT</div>
+            <h1>استكشاف تطبيق ويب وتحليل بروتوكول HTTP</h1>
+            <p class="subtitle">بيئة تدريبية حية ومخصصة لفحص طلبات واستجابات HTTP</p>
+        </header>
+
+        <div class="card">
+            <h2>🎯 مرحبًا بك في مختبر تحليل الويب</h2>
+            <p>هذا التطبيق يعمل كخادم ويب معزول داخل بيئة الحاويات الافتراضية لمنصة VCTP. في هذا المختبر ستتعلم عمليًا كيف يتواصل المتصفح مع الخادم عبر بروتوكول HTTP/1.1.</p>
+            <p>كل نقرة أو زيارة لصفحة ترسل <strong>طلب HTTP Request</strong> يتضمن الطريقة (Method) والمسار (Path) والترويسات (Headers)، ويجيب الخادم بـ <strong>استجابة HTTP Response</strong> تحمل رمز الحالة ونوع المحتوى.</p>
+        </div>
+
+        <div class="card">
+            <h2>🔍 صفحات المختبر المتاحة للفحص والتحليل</h2>
+            <p>انقر على الروابط أدناه ولاحظ التغييرات في نافذة Network داخل أدوات مطور المتصفح (F12):</p>
+            
+            <div class="nav-links">
+                <a href="/about.html" class="nav-card">
+                    <h3>1. صفحة «عن المخدم والبروتوكول» (/about.html)</h3>
+                    <p>مقارنة طلب الصفحة الثانية مع الصفحة الرئيسية وفحص زمن الاستجابة.</p>
+                </a>
+
+                <a href="/challenge.html" class="nav-card" style="border-color: rgba(221, 179, 94, 0.4);">
+                    <h3 style="color: var(--gold-light);">2. صفحة التحدي المستقل (/challenge.html)</h3>
+                    <p>الصفحة المستهدفة للإجابة عن أسئلة التقييم وفحص الترويسات الخاصة.</p>
+                </a>
+
+                <a href="/api/status.json" class="nav-card">
+                    <h3>3. نقطة استجابة JSON (/api/status.json)</h3>
+                    <p>فحص استجابة من نوع application/json ومقارنتها بـ text/html.</p>
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>💻 اختبار الطرفية المعزولة (Terminal)</h2>
+            <p>يمكنك فحص هذه الصفحة مباشرة من طرفية <code>attacker-box</code> بتنفيذ الأوامر:</p>
+            <div class="code-block">curl -i http://web-target:8080/</div>
+            <p>أو فحص الترويسات فقط دون الجسم:</p>
+            <div class="code-block">curl -I http://web-target:8080/</div>
+        </div>
+
+        <div class="footer">
+            VCTP Virtual Cybersecurity Training Platform &bull; LAB-01: Web & HTTP Analysis &bull; Isolated Sandbox Node
+        </div>
+    </div>
+</body>
+</html>

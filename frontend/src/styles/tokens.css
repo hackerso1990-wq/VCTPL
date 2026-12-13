@@ -1,0 +1,102 @@
+/**
+ * VCTP Cyber-Obsidian Design Tokens
+ * Harmonizes shadcn/ui CSS variables with VCTP's authentic Obsidian, Navy, & Titanium Gold palette.
+ * Supports both Dark mode (Obsidian Midnight) and Light mode (Luminous Campus).
+ */
+
+@layer base {
+  :root,
+  .dark {
+    /* Base canvas and text */
+    --background: 222 47% 5%;       /* #070B14 navy-950 */
+    --foreground: 210 40% 98%;      /* #F8FAFC text-offwhite */
+
+    /* Cards and elevated surfaces */
+    --card: 222 47% 9%;             /* #0C1322 navy-900 */
+    --card-foreground: 210 40% 98%;
+
+    /* Popovers and floating menus */
+    --popover: 222 47% 9%;          /* #0C1322 navy-900 */
+    --popover-foreground: 210 40% 98%;
+
+    /* Brand Primary: Titanium Champagne Gold */
+    --primary: 40 68% 62%;          /* #DDB35E gold-500 */
+    --primary-foreground: 222 47% 5%;/* #070B14 dark text on gold */
+
+    /* Secondary: Elevated Navy 850 */
+    --secondary: 221 47% 12%;       /* #10192D navy-850 */
+    --secondary-foreground: 210 40% 96%;
+
+    /* Muted elements and inactive states */
+    --muted: 222 42% 16%;           /* #162038 navy-800 */
+    --muted-foreground: 215 20% 65%;/* #94A3B8 */
+
+    /* Accent & Hover highlights */
+    --accent: 222 43% 20%;          /* #1D2A48 navy-750 */
+    --accent-foreground: 40 68% 62%;/* #DDB35E gold-500 */
+
+    /* Destructive & Alerts */
+    --destructive: 0 84% 60%;       /* #EF4444 cyber-red */
+    --destructive-foreground: 210 40% 98%;
+
+    /* Borders, inputs and focus rings */
+    --border: 222 43% 20%;          /* #1D2A48 navy-750 hairline border */
+    --input: 222 43% 20%;           /* #1D2A48 */
+    --ring: 40 68% 62%;             /* #DDB35E gold focus ring */
+
+    /* Border Radius token */
+    --radius: 0.75rem;
+
+    /* VCTP Cyber Accent Variables */
+    --cyber-cyan: 191 100% 50%;     /* #00D2FF */
+    --cyber-emerald: 160 100% 45%;  /* #00E599 */
+    --cyber-amber: 38 92% 50%;      /* #F59E0B */
+    --cyber-blue: 224 64% 33%;      /* #1E3A8A */
+  }
+
+  .light,
+  html.light {
+    /* Base canvas and text */
+    --background: 210 40% 98%;      /* #F8FAFC */
+    --foreground: 222 47% 11%;      /* #0F172A */
+
+    /* Cards and elevated surfaces */
+    --card: 0 0% 100%;              /* #FFFFFF */
+    --card-foreground: 222 47% 11%; /* #0F172A */
+
+    /* Popovers and floating menus */
+    --popover: 0 0% 100%;           /* #FFFFFF */
+    --popover-foreground: 222 47% 11%;
+
+    /* Brand Primary: Polished Academic Gold */
+    --primary: 40 55% 52%;          /* #C59A45 gold-600 */
+    --primary-foreground: 0 0% 100%;/* White text */
+
+    /* Secondary: Light slate */
+    --secondary: 210 40% 96%;       /* #F1F5F9 */
+    --secondary-foreground: 222 47% 11%;
+
+    /* Muted elements */
+    --muted: 210 40% 96%;           /* #F1F5F9 */
+    --muted-foreground: 215 16% 47%;/* #64748B */
+
+    /* Accent & Hover */
+    --accent: 210 40% 94%;          /* #E2E8F0 */
+    --accent-foreground: 40 55% 52%;/* gold-600 */
+
+    /* Destructive */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+
+    /* Borders & Inputs */
+    --border: 214 32% 91%;          /* #E2E8F0 */
+    --input: 214 32% 91%;           /* #E2E8F0 */
+    --ring: 40 55% 52%;             /* #C59A45 */
+
+    /* VCTP Cyber Accent Variables */
+    --cyber-cyan: 191 90% 40%;
+    --cyber-emerald: 160 80% 38%;
+    --cyber-amber: 38 92% 50%;
+    --cyber-blue: 224 64% 45%;
+  }
+}

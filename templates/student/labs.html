@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}جلسات المختبر{% endblock %}
+
+{% block extra_css %}
+<style>
+    .sessions-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+    .sessions-table th {
+        background-color: var(--navy-900);
+        color: var(--gold-400);
+        text-align: right;
+        padding: 14px 18px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        border-bottom: 2px solid var(--navy-border);
+    }
+    .sessions-table td {
+        padding: 16px 18px;
+        border-bottom: 1px solid #1e293b;
+        font-size: 0.9rem;
+        vertical-align: middle;
+    }
+    .sessions-table tr:hover {
+        background-color: rgba(212, 175, 55, 0.03);
+    }
+    .session-id-code {
+        color: var(--gold-300);
+        font-family: monospace;
+        font-weight: 600;
+        direction: ltr;
+        display: inline-block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>🖥️ جلسات المختبر وسجل النشاط</h2>
+        <p>متابعة الجلسات الحية والسابقة، والدخول إلى الطرفية التفاعلية أو تنظيف الموارد</p>
+    </div>
+</div>
+
+{% if sessions %}
+<div class="vctp-card" style="padding: 0; overflow-x: auto;">
+    <table class="sessions-table">
+        <thead>
+            <tr>
+                <th>معرف الجلسة</th>
+                <th>السيناريو / المختبر</th>
+                <th>المقرر الأكاديمي</th>
+                <th>الحالة التشغيلية</th>
+                <th>وقت البدء / الصلاحية</th>
+                <th>الإجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in sessions %}
+            <tr>
+                <td>
+                    <span class="session-id-code">{{ s.id|stringformat:".8s" }}...</span>
+                </td>
+                <td>
+                    <strong style="color: var(--text-light);">{{ s.lab_scenario.title }}</strong>
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">{{ s.lab_scenario.lab.name }}</div>
+                </td>
+                <td>
+                    <span class="badge" style="background: var(--navy-700); color: var(--gold-400);">
+                        {{ s.enrollment.university_course.course.code }}
+                    </span>
+                </td>
+                <td>
+                    {% if s.status == 'RUNNING' %}
+                        <span class="badge badge-running">● يعمل حياً</span>
+                    {% elif s.status == 'QUEUED' %}
+                        <span class="badge badge-queued">⏳ في الطابور ({{ s.queue_position }})</span>
+                    {% elif s.status == 'PROVISIONING' %}
+                        <span class="badge badge-provisioning">⚙️ قيد التجهيز</span>
+                    {% elif s.status == 'FAILED' %}
+                        <span class="badge badge-failed">❌ فشل التشغيل</span>
+                    {% else %}
+                        <span class="badge badge-stopped">⏹️ منتهي / نظيف</span>
+                    {% endif %}
+                </td>
+                <td style="font-size: 0.82rem; color: var(--text-muted);">
+                    {% if s.started_at %}
+                    <div>بدأ: {{ s.started_at|date:"Y-m-d H:i" }}</div>
+                    {% else %}
+                    <div>طلب: {{ s.created_at|date:"Y-m-d H:i" }}</div>
+                    {% endif %}
+                    {% if s.expires_at and s.status == 'RUNNING' %}
+                    <div style="color: var(--gold-400);">ينتهي: {{ s.expires_at|date:"H:i:s" }}</div>
+                    {% endif %}
+                </td>
+                <td>
+                    <div style="display: flex; gap: 8px;">
+                        {% if s.status == 'RUNNING' %}
+                            <a href="{% url 'student:lab_terminal' s.id %}" class="btn btn-gold" style="padding: 6px 12px; font-size: 0.82rem;">
+                                🖥️ الطرفية
+                            </a>
+                            <button onclick="stopSession('{{ s.id }}')" class="btn btn-danger" style="padding: 6px 10px; font-size: 0.82rem;">
+                                إنهاء
+                            </button>
+                        {% elif s.status == 'QUEUED' or s.status == 'PROVISIONING' %}
+                            <a href="{% url 'student:assignment_detail' s.lab_assignment_id %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.82rem;">
+                                متابعة
+                            </a>
+                        {% else %}
+                            <a href="{% url 'student:assignment_detail' s.lab_assignment_id %}" class="btn btn-outline-gold" style="padding: 6px 12px; font-size: 0.82rem;">
+                                تفاصيل
+                            </a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="vctp-card" style="text-align: center; padding: 40px;">
+    <div style="font-size: 40px; margin-bottom: 12px;">🖥️</div>
+    <h3 style="color: var(--text-light); margin-bottom: 8px;">لا توجد جلسات مختبر سابقة</h3>
+    <p style="color: var(--text-muted); margin-bottom: 20px;">لم تقم ببدء أي جلسات مختبرية حتى الآن.</p>
+    <a href="{% url 'student:assignments' %}" class="btn btn-gold">🎯 استعراض التكليفات المتاحة</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    async function stopSession(sessionId) {
+        if (!confirm('هل أنت متأكد من إنهاء جلسة المختبر وتنظيف الموارد؟')) return;
+
+        try {
+            const res = await fetch(`/api/lab-orchestrator/sessions/${sessionId}/stop/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            });
+            const data = await res.json();
+            if (data.ok) {
+                alert('تم إنهاء الجلسة وتنظيف الموارد بنجاح.');
+                location.reload();
+            } else {
+                alert('خطأ: ' + (data.error || 'تعذر إيقاف الجلسة'));
+            }
+        } catch(e) {
+            alert('فشل الاتصال: ' + e);
+        }
+    }
+</script>
+{% endblock %}

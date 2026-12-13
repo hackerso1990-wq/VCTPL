@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VCTP LAB-01 — صفحة التحدي المستقل</title>
+    <style>
+        :root {
+            --bg-primary: #070B14;
+            --bg-surface: #0E1526;
+            --bg-card: #151F36;
+            --border-color: #1F2D4A;
+            --gold: #DDB35E;
+            --gold-light: #F7D58B;
+            --emerald: #10B981;
+            --rose: #F43F5E;
+            --text-main: #F3F4F6;
+            --text-muted: #9CA3AF;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Cairo", sans-serif; }
+        body { background-color: var(--bg-primary); color: var(--text-main); line-height: 1.6; padding: 2rem 1rem; }
+        .container { max-width: 800px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); }
+        .badge { display: inline-block; background: rgba(221, 179, 94, 0.2); color: var(--gold); border: 1px solid var(--gold); padding: 0.35rem 0.9rem; border-radius: 999px; font-size: 0.8rem; font-weight: bold; margin-bottom: 0.75rem; font-family: monospace; }
+        h1 { font-size: 1.8rem; color: #FFF; margin-bottom: 0.5rem; }
+        .card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .card h2 { font-size: 1.15rem; color: var(--gold-light); margin-bottom: 0.75rem; }
+        p { margin-bottom: 0.8rem; font-size: 0.9rem; color: #D1D5DB; }
+        .code-inline { background: #050810; padding: 0.15rem 0.5rem; border-radius: 4px; font-family: monospace; color: var(--emerald); direction: ltr; display: inline-block; }
+        .challenge-box { background: rgba(221, 179, 94, 0.08); border: 1px solid rgba(221, 179, 94, 0.3); border-radius: 0.75rem; padding: 1.25rem; margin: 1rem 0; }
+        .challenge-box h3 { color: var(--gold); font-size: 1rem; margin-bottom: 0.5rem; }
+        .code-block { background: #050810; border: 1px solid var(--border-color); border-radius: 0.5rem; padding: 0.8rem; font-family: monospace; font-size: 0.85rem; color: var(--emerald); direction: ltr; text-align: left; margin: 0.5rem 0; }
+        .btn-back { display: inline-block; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--gold); text-decoration: none; padding: 0.6rem 1.2rem; border-radius: 0.5rem; font-size: 0.85rem; transition: all 0.2s; margin-top: 1rem; }
+        .btn-back:hover { border-color: var(--gold); background: rgba(221, 179, 94, 0.1); }
+        .footer { text-align: center; font-size: 0.8rem; color: var(--text-muted); margin-top: 3rem; border-top: 1px solid var(--border-color); padding-top: 1rem; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="badge">TARGET CHALLENGE PAGE: /challenge.html</div>
+            <h1>المرحلة الخامسة: التحدي المستقل لتحليل HTTP</h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">افحص هذه الصفحة من المتصفح والطرفية للإجابة عن أسئلة التقييم</p>
+        </header>
+
+        <div class="card">
+            <h2>🎯 تفاصيل التحدي العملي</h2>
+            <p>أنت الآن في صفحة الهدف <code>/challenge.html</code>. يطلب منك التحدي استخراج الأدلة الفعلية لهذا الطلب:</p>
+
+            <div class="challenge-box">
+                <h3>الأدلة المطلوب استخراجها من نافذة Network والطرفية:</h3>
+                <ul style="padding-right: 1.2rem; font-size: 0.85rem; color: #E5E7EB; line-height: 1.9;">
+                    <li><strong>طريقة الطلب (HTTP Method):</strong> ما الطريقة التي استخدمها المتصفح؟ (<span class="code-inline">GET</span>)</li>
+                    <li><strong>المسار المطلوب (Request Path):</strong> ما المسار النسبي المطلوب؟ (<span class="code-inline">/challenge.html</span>)</li>
+                    <li><strong>رمز الحالة (Status Code):</strong> ما رمز الحالة الرقمي الذي أرجعه الخادم؟ (<span class="code-inline">200</span>)</li>
+                    <li><strong>نوع المحتوى (Content-Type):</strong> ما صيغة هذا المستند؟ (<span class="code-inline">text/html</span>)</li>
+                    <li><strong>الترويسات المخصصة (Custom Headers):</strong> افحص ترويسة <span class="code-inline">X-Lab-Challenge</span> وترويسة <span class="code-inline">X-Server-Engine</span> في استجابة الخادم.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>💻 أوامر التحقق عبر الطرفية (Terminal Command)</h2>
+            <p>نفّذ الأمر التالي في طرفية <code>attacker-box</code> لفحص ترويسات هذه الصفحة مباشرة:</p>
+            <div class="code-block">curl -i http://web-target:8080/challenge.html</div>
+            <p>ستلاحظ أن ترويسات الاستجابة تحتوي على:</p>
+            <div class="code-block" style="color: var(--sky);">HTTP/1.1 200 OK
+Server: nginx
+Content-Type: text/html
+X-Server-Engine: VCTP-Web-Core
+X-Lab-Challenge: LAB-01-HTTP-Analysis</div>
+            
+            <a href="/" class="btn-back">&rarr; العودة للرئيسية</a>
+            <a href="/about.html" class="btn-back" style="margin-right: 0.5rem;">صفحة /about.html</a>
+        </div>
+
+        <div class="footer">
+            VCTP Virtual Cybersecurity Training Platform &bull; LAB-01 Challenge Target &bull; Isolated Sandbox
+        </div>
+    </div>
+</body>
+</html>
